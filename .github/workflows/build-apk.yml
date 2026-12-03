@@ -58,7 +58,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          APK="build/El_barrio_de_mi_escuela.apk"
+          APK="build/Android/El_barrio_de_mi_escuela.apk"
           if [[ ! -s "$APK" ]]; then
             echo "::error::No se encontró el APK esperado: $APK"
             find . -maxdepth 5 -type f | sort | head -200
@@ -70,6 +70,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: El-barrio-de-mi-escuela-Android-APK
-          path: build/El_barrio_de_mi_escuela.apk
+          path: build/Android/El_barrio_de_mi_escuela.apk
           if-no-files-found: error
           retention-days: 14
