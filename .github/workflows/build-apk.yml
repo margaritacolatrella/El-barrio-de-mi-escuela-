@@ -20,28 +20,33 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Export project with Godot
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools platforms;android-34 build-tools;34.0.0'
+
+      - name: Export project with Godot 4.3
         uses: firebelley/godot-export@v8.0.0
         with:
-          godot-version: 4.3.0
-          export-templates: true
-          relative-project-path: ./
-          archive-output: false
+          godot_executable_download_url: https://downloads.tuxfamily.org/godotengine/4.3/Godot_v4.3-stable_linux.x86_64.zip
+          godot_export_templates_download_url: https://downloads.tuxfamily.org/godotengine/4.3/Godot_v4.3-stable_export_templates.tpz
+          relative_project_path: ./
+          use_preset_export_path: true
+          export_debug: true
+          archive_output: false
+          presets_to_export: Android
 
-      - name: Locate generated APK
-        id: apk
+      - name: Verify APK
         shell: bash
         run: |
           set -euo pipefail
-          APK="$(find . -type f -name '*.apk' -not -path './.git/*' | head -n 1)"
-          if [[ -z "$APK" ]]; then
-            echo "::error::Godot no generó ningún APK. Revisar export_presets.cfg y el proyecto."
+          APK="build/El_barrio_de_mi_escuela.apk"
+          if [[ ! -s "$APK" ]]; then
+            echo "::error::No se encontró el APK esperado: $APK"
             find . -maxdepth 5 -type f | sort | head -200
             exit 1
           fi
-          mkdir -p build
-          cp "$APK" build/El_barrio_de_mi_escuela.apk
-          ls -lh build/El_barrio_de_mi_escuela.apk
+          ls -lh "$APK"
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
