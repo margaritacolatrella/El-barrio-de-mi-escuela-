@@ -436,6 +436,13 @@ func _draw_obstacles() -> void:
 			draw_circle(Vector2(sx-34,GROUND-12),13,Color("#22262e"))
 			draw_circle(Vector2(sx+34,GROUND-12),13,Color("#22262e"))
 
+func _draw_particles() -> void:
+	for p in particles:
+		var life := clampf(float(p["life"]) / 0.6, 0.0, 1.0)
+		var pos := Vector2(float(p["x"]) - camera_x, float(p["y"]))
+		var radius := 2.0 + 4.0 * life
+		draw_circle(pos, radius, Color(p["color"]).lerp(Color(1, 1, 1, 0.0), 1.0 - life))
+
 func _draw_player() -> void:
 	var inv := float(player["inv"]) > 0.0 and int(float(player["inv"])*10.0)%2 == 0
 	if inv: return
