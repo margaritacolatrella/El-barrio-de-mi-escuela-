@@ -1,0 +1,50 @@
+name: Build Android APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Export Android APK
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Export project with Godot
+        uses: firebelley/godot-export@v6
+        with:
+          godot-version: 4.3.0
+          export-templates: true
+          relative-project-path: ./
+          archive-output: false
+
+      - name: Verify APK was generated
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK="build/El_barrio_de_mi_escuela.apk"
+          if [[ ! -s "$APK" ]]; then
+            echo "::error::No se generó el APK esperado: $APK"
+            echo "Archivos disponibles:"
+            find . -maxdepth 4 -type f | sort | head -200
+            exit 1
+          fi
+          ls -lh "$APK"
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: El-barrio-de-mi-escuela-Android-APK
+          path: build/El_barrio_de_mi_escuela.apk
+          if-no-files-found: error
+          retention-days: 14
