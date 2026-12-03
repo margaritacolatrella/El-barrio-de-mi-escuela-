@@ -21,25 +21,27 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Export project with Godot
-        uses: firebelley/godot-export@v6
+        uses: firebelley/godot-export@v8.0.0
         with:
           godot-version: 4.3.0
           export-templates: true
           relative-project-path: ./
           archive-output: false
 
-      - name: Verify APK was generated
+      - name: Locate generated APK
+        id: apk
         shell: bash
         run: |
           set -euo pipefail
-          APK="build/El_barrio_de_mi_escuela.apk"
-          if [[ ! -s "$APK" ]]; then
-            echo "::error::No se generó el APK esperado: $APK"
-            echo "Archivos disponibles:"
-            find . -maxdepth 4 -type f | sort | head -200
+          APK="$(find . -type f -name '*.apk' -not -path './.git/*' | head -n 1)"
+          if [[ -z "$APK" ]]; then
+            echo "::error::Godot no generó ningún APK. Revisar export_presets.cfg y el proyecto."
+            find . -maxdepth 5 -type f | sort | head -200
             exit 1
           fi
-          ls -lh "$APK"
+          mkdir -p build
+          cp "$APK" build/El_barrio_de_mi_escuela.apk
+          ls -lh build/El_barrio_de_mi_escuela.apk
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
